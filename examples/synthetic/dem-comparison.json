@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "chosen_on_selection_split": "candidate_A",
+  "candidates": {
+    "candidate_A": {
+      "selection": {
+        "n": 40,
+        "rmse_m": 1.7490566468133506,
+        "mae_m": 1.4550051397218229,
+        "bias_m": 1.1151837908833233
+      },
+      "holdout": {
+        "n": 20,
+        "rmse_m": 2.0152123624415137,
+        "mae_m": 1.6656188335195026,
+        "bias_m": 1.5468970901443782
+      }
+    },
+    "candidate_B": {
+      "selection": {
+        "n": 40,
+        "rmse_m": 4.755898456616047,
+        "mae_m": 4.125389018494356,
+        "bias_m": 3.6786664194358183
+      },
+      "holdout": {
+        "n": 20,
+        "rmse_m": 4.867843283024022,
+        "mae_m": 4.137306712714621,
+        "bias_m": 3.847292430649253
+      }
+    }
+  },
+  "note": "Illustrative independent synthetic survey; not sampled from the demo DEM"
+}
