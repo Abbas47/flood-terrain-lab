@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
-from flood_lab.terrain import priority_fill, flow_receivers, accumulation, catchment, scs_runoff, dem_metrics, demo
+import rasterio
+from flood_lab.terrain import (priority_fill, flow_receivers, accumulation, catchment, scs_runoff, dem_metrics,
+                               demo, run, snap_outlet)
 from flood_lab.comparison import compare
 
 
@@ -64,3 +66,56 @@ def test_random_terrains_conserve_contributing_area():
         acc = accumulation(rec)
         assert acc[rec == -1].sum() == grid.size
         assert np.all(filled >= grid)
+
+
+def test_nodata_is_an_open_boundary():
+    dem = np.full((7, 7), 10.)
+    dem[3, 3] = 1.
+    assert priority_fill(dem)[0][3, 3] == 10
+    dem[3, 4] = np.nan  # water can now leave through the gap
+    filled, parent = priority_fill(dem)
+    assert filled[3, 3] == 1 and np.isnan(filled[3, 4])
+    receiver = flow_receivers(filled, parent)
+    assert receiver[3*7+3] == -1 and not np.any(receiver == 3*7+4)
+
+
+def test_snap_moves_to_largest_accumulation_in_window():
+    accum = np.ones((9, 9))
+    accum[4, 6], accum[0, 0] = 50, 99
+    assert snap_outlet(accum, 4, 4, 0) == (4, 4)
+    assert snap_outlet(accum, 4, 4, 2) == (4, 6)
+    assert snap_outlet(accum, 1, 1, 3) == (0, 0)
+
+
+def test_demo_has_branching_catchment_and_filled_pit(tmp_path):
+    r = demo(tmp_path)
+    assert r["max_depression_fill_m"] > 5
+    with rasterio.open(tmp_path / "catchment.tif") as src:
+        mask = src.read(1) == 1
+    rows, cols = np.nonzero(mask)
+    assert min(np.ptp(rows), np.ptp(cols)) > 20  # a basin, not a thin strip
+    with rasterio.open(tmp_path / "accumulation_cells.tif") as src:
+        channels = mask & (src.read(1) > 50)
+    # Channel cells fed by two or more channel cells are junctions.
+    with rasterio.open(tmp_path / "filled_dem.tif") as src:
+        filled = src.read(1).astype(float)
+    receiver = flow_receivers(filled, priority_fill(filled)[1], 30, 30)
+    inflow = np.bincount(receiver[channels.ravel()], minlength=mask.size)
+    assert np.sum((inflow >= 2) & channels.ravel()) >= 3
+
+
+def test_run_with_nodata_and_without_runoff(tmp_path):
+    dem = np.add.outer(np.arange(20.), np.abs(np.arange(15.)-7))[::-1].astype("float32")
+    dem[:2, :3] = -9999
+    path = tmp_path / "dem.tif"
+    with rasterio.open(path, "w", driver="GTiff", height=20, width=15, count=1, dtype="float32", nodata=-9999,
+                       crs="EPSG:32643", transform=rasterio.transform.from_origin(0, 1000, 10, 10)) as dst:
+        dst.write(dem, 1)
+    r = run(path, tmp_path / "out", 15, 8, snap_cells=1)
+    assert r["outlet"]["col"] == 7 and r["nodata_cells"] == 6
+    assert r["catchment_cells_on_open_boundary"] > 0  # this valley reaches the top edge
+    assert "event_runoff_mm" not in r
+    with pytest.raises(ValueError):
+        run(path, tmp_path / "bad", 0, 0)
+    with pytest.raises(ValueError):
+        run(path, tmp_path / "bad2", 15, 7, rainfall_mm=50)

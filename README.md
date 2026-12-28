@@ -5,6 +5,18 @@
 
 **Delineate a D8 catchment from a DEM and calculate event runoff depth and volume with the SCS Curve Number method.** This is terrain/runoff screening, not a flood inundation model.
 
+## Checked on a real river: the Logan River, Utah
+
+<img src="examples/logan/map.png" alt="Logan River catchment delineated from a 30 m DEM" width="420">
+
+- **Area:** 558.5 km² at USGS gauge 10109000, against 554.3 km² (214 mi²) published by the USGS, a difference of +0.8%.
+- **Against TauDEM:** the filled surface and the catchment are identical, cell for cell. Flow directions match on 99.94% of sloping cells.
+- **A caution:** the deepest depression that gets filled is Peter Sinks, a real limestone sinkhole. Filling routes it to the river overland, which may not be what happens.
+
+See the [full case study](examples/logan/README.md).
+
+## Synthetic demo
+
 ![Synthetic terrain and delineated drainage](examples/synthetic/preview.png)
 
 ## Quick start
@@ -17,17 +29,21 @@ python -m flood_lab demo --output demo-output
 python -m pytest -q
 ```
 
-The demo generates a synthetic valley and depression, fills the depression, resolves flow paths, delineates an interior valley outlet at row 48 / column 32 and calculates runoff for 100 mm rainfall and CN=75. It also illustrates DEM error comparison on separately generated paired survey samples. None of those samples are field observations.
+The demo carves a branching valley network into random terrain with a simple erosion model, digs a closed depression, fills it, resolves flow paths, delineates the largest catchment and calculates runoff for 100 mm rainfall and CN=75. It also illustrates DEM error comparison on separately generated paired survey samples. None of those samples are field observations.
 
 ## Real DEM workflow
 
 ```bash
 python -m flood_lab run --dem data/projected_dem.tif \
-  --outlet-row 63 --outlet-col 32 --rainfall-mm 100 \
-  --curve-number 75 --output run-output
+  --outlet-row 63 --outlet-col 32 --snap-cells 2 \
+  --rainfall-mm 100 --curve-number 75 --output run-output
 ```
 
-Use a complete, finite, axis-aligned raster in a projected CRS with horizontal metre units. Elevations are assumed to be metres; verify the vertical datum. Nodata is rejected rather than treated as terrain. The reference implementation is in memory and limits the raster to four million cells. Crop a study area first. Outlet indices are zero-based rows and columns; no automatic snapping is performed.
+Use an axis-aligned raster in a projected CRS with horizontal metre units. Elevations are assumed to be metres; verify the vertical datum. Leave out the rainfall and curve number to analyse terrain only.
+
+- **Outlet:** zero-based row and column. `--snap-cells N` moves it to the largest accumulation within N cells (default 0, no snapping). An outlet one cell off the channel gives a tiny catchment, but a large N can jump to the wrong stream, so check the map.
+- **Nodata:** treated like the raster edge, as an open boundary that water can leave through. A gap inside the study area therefore acts as an outlet. If `catchment_cells_on_open_boundary` in the report is above zero, the catchment may be cut off.
+- **Size:** everything is held in memory, up to four million cells. On one CPU core, routing took about 3 s for the 1.6 million cell Logan DEM and about 9 s for a random four million cell grid.
 
 ```mermaid
 flowchart LR
@@ -42,14 +58,14 @@ flowchart LR
 
 ## Numerical methods
 
-- **Depression filling:** priority-flood raises pits to their spill elevations. Parent links resolve flat areas to an open raster boundary.
+- **Depression filling:** priority-flood raises pits to their spill elevations, with a plain queue inside depressions for speed ([Barnes and others, 2014](https://doi.org/10.1016/j.cageo.2013.04.024)). Parent links resolve flat areas to an open raster boundary.
 - **D8 routing:** each cell chooses its steepest downhill neighbour by elevation drop divided by plan distance. Flat areas follow parent links.
-- **Accumulation:** topological traversal counts contributing cells including the current cell. Cycles are rejected.
+- **Accumulation:** traversal from ridges to outlets counts contributing cells including the current cell. Cycles are rejected.
 - **Catchment:** reverse traversal finds cells draining to the explicit outlet.
 - **Runoff:** `S = 25400/CN − 254` in mm; `Ia = 0.2S`; runoff `Q = (P−Ia)² / (P+0.8S)` when `P > Ia`, otherwise zero.
 - **Volume:** `Q / 1000 × catchment area in m²`. No peak discharge or hydrograph is inferred from that volume.
 
-Outputs: conditioned DEM, contributing-cell counts, binary catchment, event-runoff raster, JSON assumptions/report and a preview. Tests check a known sink spill elevation, flat drainage without cycles, diagonal distance, SCS boundary cases and volume consistency.
+Outputs: conditioned DEM, contributing-cell counts, binary catchment, event-runoff raster, JSON assumptions/report and a preview. Tests check a known sink spill elevation, nodata boundaries, outlet snapping, flat drainage without cycles, diagonal distance, SCS boundary cases and volume consistency.
 
 ## DEM validation
 
@@ -65,13 +81,12 @@ python -m flood_lab compare --csv-path data/paired-elevations.csv --output compa
 
 The current run uses spatially uniform CN and rainfall. It has no calibrated loss model, channel routing, rainfall frequency analysis, return period, hydraulic solver or independent flood extent/depth validation. Open raster boundaries and depression filling can change delineation. Inspect the maps and fill depths. For real flood engineering, this project can prepare screening inputs; HEC-RAS or another validated hydraulic model and observations are separate work.
 
-Extend with public DEM provenance, independent survey points, spatial CN mapping and observed-event validation before describing it as a validated application.
+The terrain part is checked on one real catchment. The runoff part has not been compared with any observed event. Independent survey points, spatial CN mapping and observed-event validation are still needed before describing this as a validated application.
 
 See [development and provenance](DEVELOPMENT.md). Code and synthetic fixtures: MIT.
 
 ## Verification
 
-8 automated tests passed locally on CPython 3.12 using the installable package.
-The workflow above runs tests and the synthetic demo on Python 3.11 and 3.12.
-Check the badge or Actions tab for the current remote result. All committed example
-outputs use synthetic inputs; their scope and limitations are documented above.
+The workflow above runs tests and the synthetic demo on Python 3.11 and 3.12;
+check the badge or Actions tab for the current result. Outputs in `examples/synthetic` use
+simulated inputs; those in `examples/logan` come from a real DEM.

@@ -4,25 +4,33 @@
   "crs": "EPSG:32643",
   "vertical_units_assumed": "metres; vertical datum not verified",
   "outlet": {
-    "row": 48,
-    "col": 32,
-    "x": 500975.0,
-    "y": 2498545.0
+    "row": 2,
+    "col": 55,
+    "x": 501665.0,
+    "y": 2499925.0,
+    "requested_row_col": [
+      2,
+      55
+    ],
+    "snap_cells": 0
   },
-  "catchment_cells": 169,
-  "catchment_area_km2": 0.1521,
+  "nodata_cells": 0,
+  "catchment_cells_on_open_boundary": 0,
+  "catchment_cells": 1522,
+  "catchment_area_km2": 1.3698,
   "rainfall_mm": 100.0,
   "uniform_curve_number": 75.0,
   "initial_abstraction_ratio": 0.2,
   "event_runoff_mm": 41.13714891361949,
-  "event_runoff_volume_m3": 6256.960349761524,
-  "max_depression_fill_m": 10.79998779296875,
+  "event_runoff_volume_m3": 56349.66658187598,
+  "max_depression_fill_m": 11.1375732421875,
   "limitations": [
     "Screening only; no hydraulic inundation, flood depth, design flood or return period",
     "Uniform CN and rainfall; no calibration or independent flood validation",
-    "D8 routes one receiver per cell; raster edges are open drainage boundaries",
+    "D8 routes one receiver per cell; raster edges and nodata are open drainage boundaries",
+    "If catchment_cells_on_open_boundary is above zero the catchment may be cut off",
     "Depression filling can remove real storage; inspect conditioning before use",
-    "Outlet is explicit, not snapped; inspect the catchment map",
+    "Snapping picks the largest accumulation nearby, which can be the wrong stream; inspect the map",
     "Entire raster and flow graph held in memory"
   ]
 }

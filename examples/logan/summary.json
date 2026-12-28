@@ -1,0 +1,86 @@
+{
+  "dem": {
+    "file": "Input/Base/logan.tif",
+    "crs": "EPSG:26912",
+    "cell_m": 30.0,
+    "shape": [
+      1660,
+      985
+    ],
+    "nodata_cells": 27364
+  },
+  "gauge": {
+    "usgs_id": "10109000",
+    "lat": 41.74355,
+    "lon": -111.7839806,
+    "row_col": [
+      1359,
+      80
+    ],
+    "snapped_row_col": [
+      1359,
+      79
+    ]
+  },
+  "usgs_area_km2": 554.26,
+  "delineated_area_km2": 558.5,
+  "difference_percent": 0.76,
+  "catchment_cells_on_open_boundary": 0,
+  "taudem": {
+    "max_filled_elevation_difference_m": 0.0,
+    "same_direction_sloping_cells": 0.999403831661786,
+    "same_direction_flat_cells": 0.48254520839377235,
+    "flat_share_of_cells": 0.01290648694187026,
+    "catchment_intersection_over_union": 1.0,
+    "cells_differing": 0
+  },
+  "gauge_shifted_by_one_cell_area_km2": {
+    "no_snap": [
+      0.01,
+      0.06,
+      0.07,
+      558.5,
+      0.03,
+      0.02,
+      0.02,
+      558.29
+    ],
+    "snap_2_cells": [
+      558.54,
+      558.5,
+      558.5,
+      558.54,
+      558.5,
+      558.54,
+      558.5,
+      558.5
+    ]
+  },
+  "depressions_in_catchment": {
+    "cells_raised_percent": 1.6955926194504873,
+    "deepest": [
+      {
+        "fill_depth_m": 61.4,
+        "lat": 41.9126,
+        "lon": -111.519,
+        "filled_area_km2": 1.73,
+        "draining_area_km2": 4.28
+      },
+      {
+        "fill_depth_m": 49.9,
+        "lat": 41.9471,
+        "lon": -111.4849,
+        "filled_area_km2": 1.16,
+        "draining_area_km2": 13.22
+      },
+      {
+        "fill_depth_m": 25.0,
+        "lat": 41.9263,
+        "lon": -111.4815,
+        "filled_area_km2": 0.68,
+        "draining_area_km2": 8.7
+      }
+    ]
+  },
+  "routing_seconds": 2.9
+}

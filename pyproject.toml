@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flood-terrain-lab"
-version = "0.1.0"
-description = "Flood terrain lab portfolio reference implementation"
+version = "0.2.0"
+description = "DEM conditioning, D8 catchment delineation and SCS-CN event runoff screening"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
