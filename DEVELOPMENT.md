@@ -7,9 +7,10 @@ generated deterministically and are explicitly synthetic.
 Install with `python -m pip install -e '.[dev]'`, then run `python -m pytest -q`.
 Run `python -m flood_lab --help` for commands. Output directories must be fresh.
 
-The Logan River case study checks delineation on a real DEM. Not done yet: a
-comparison of runoff with observed events, breaching as an alternative to filling,
-and domain-specific acceptance criteria.
+The Logan River case study checks delineation on a real DEM, and the runoff check
+compares curve numbers with observed storms. Not done yet: delineation and runoff
+tested together on the same catchment, breaching as an alternative to filling, and
+domain-specific acceptance criteria.
 
 GitHub Actions runs the tests and synthetic demo; see the README badge and Actions
 tab for current results. Docker packaging is provided, but the container has not

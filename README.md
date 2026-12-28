@@ -15,6 +15,17 @@
 
 See the [full case study](examples/logan/README.md).
 
+## Curve numbers checked on 301 real storms
+
+![Observed storms and fitted curve numbers](examples/runoff/storms.png)
+
+The runoff method was compared with USGS streamflow in four US catchments. Each storm was predicted from curve numbers fitted on other storms.
+
+- **One curve number per catchment is not reliable.** It beat a simple constant runoff percentage in two catchments and lost in the other two.
+- **Starting wetness matters more.** Separate curve numbers for wet and dry starts cut the error in all four catchments, and beat the simple percentage in three.
+
+See the [full runoff check](examples/runoff/README.md).
+
 ## Synthetic demo
 
 ![Synthetic terrain and delineated drainage](examples/synthetic/preview.png)
@@ -63,6 +74,7 @@ flowchart LR
 - **Accumulation:** traversal from ridges to outlets counts contributing cells including the current cell. Cycles are rejected.
 - **Catchment:** reverse traversal finds cells draining to the explicit outlet.
 - **Runoff:** `S = 25400/CN − 254` in mm; `Ia = 0.2S`; runoff `Q = (P−Ia)² / (P+0.8S)` when `P > Ia`, otherwise zero.
+- **Observed events:** `flood_lab/events.py` finds storms in hourly rainfall, separates direct runoff with a straight baseline and fits curve numbers to the result.
 - **Volume:** `Q / 1000 × catchment area in m²`. No peak discharge or hydrograph is inferred from that volume.
 
 Outputs: conditioned DEM, contributing-cell counts, binary catchment, event-runoff raster, JSON assumptions/report and a preview. Tests check a known sink spill elevation, nodata boundaries, outlet snapping, flat drainage without cycles, diagonal distance, SCS boundary cases and volume consistency.
@@ -81,7 +93,7 @@ python -m flood_lab compare --csv-path data/paired-elevations.csv --output compa
 
 The current run uses spatially uniform CN and rainfall. It has no calibrated loss model, channel routing, rainfall frequency analysis, return period, hydraulic solver or independent flood extent/depth validation. Open raster boundaries and depression filling can change delineation. Inspect the maps and fill depths. For real flood engineering, this project can prepare screening inputs; HEC-RAS or another validated hydraulic model and observations are separate work.
 
-The terrain part is checked on one real catchment. The runoff part has not been compared with any observed event. Independent survey points, spatial CN mapping and observed-event validation are still needed before describing this as a validated application.
+The terrain part is checked on one real catchment. The runoff method is checked on storms in four other catchments, where a single curve number performed poorly in two. Do not use a handbook curve number for design without local events. Independent survey points, spatial CN mapping and flood extent validation are still missing.
 
 See [development and provenance](DEVELOPMENT.md). Code and synthetic fixtures: MIT.
 
@@ -89,4 +101,4 @@ See [development and provenance](DEVELOPMENT.md). Code and synthetic fixtures: M
 
 The workflow above runs tests and the synthetic demo on Python 3.11 and 3.12;
 check the badge or Actions tab for the current result. Outputs in `examples/synthetic` use
-simulated inputs; those in `examples/logan` come from a real DEM.
+simulated inputs; those in `examples/logan` and `examples/runoff` come from real data.

@@ -15,6 +15,7 @@ dependencies = ["numpy>=2,<3", "rasterio>=1.4,<2", "matplotlib>=3.9,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+case = ["pandas>=2.2,<4", "xarray>=2024.1", "netCDF4>=1.7"]
 
 [project.scripts]
 flood-terrain = "flood_lab.__main__:main"

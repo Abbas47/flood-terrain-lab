@@ -6,7 +6,7 @@ A check of the terrain part of the code on a real DEM. No rainfall, runoff or fl
 
 ## Data
 
-- **DEM:** `Input/Base/logan.tif` from [TauDEM-Test-Data](https://github.com/dtarb/TauDEM-Test-Data), commit `fe776f4`. 1660 x 985 cells of 30 m, EPSG:26912, 27,364 nodata cells. The repository does not state the original DEM source or a licence, so the DEM is not copied here.
+- **DEM:** `Input/Base/logan.tif` from [TauDEM-Test-Data](https://github.com/dtarb/TauDEM-Test-Data), commit `fe776f4`. 1660 x 985 cells of 30 m, EPSG:26912, 27,364 nodata cells. The repository gives no source or licence for it. It matches the DEM described in [the Logan River exercise by the TauDEM author](https://hydrology.usu.edu/dtarb/giswr/2005/LoganRiverExercise.htm): USGS National Elevation Dataset, projected to UTM zone 12 at 30 m with cubic interpolation. The USGS states that [these elevation products are public domain](https://catalog.data.gov/dataset/usgs-1-arc-second-digital-elevation-model-6b98d). The link between this exact file and that description is an inference, so the DEM is downloaded rather than copied here.
 - **Reference grids:** the filled DEM and D8 directions computed by [TauDEM](https://github.com/dtarb/TauDEM), from the same repository.
 - **Gauge:** [USGS 10109000](https://waterdata.usgs.gov/monitoring-location/10109000/), Logan River above State Dam, near Logan. Published drainage area 214 mi² (554.3 km²).
 
