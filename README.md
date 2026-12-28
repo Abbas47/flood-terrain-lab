@@ -26,10 +26,6 @@ The runoff method was compared with USGS streamflow in four US catchments. Each 
 
 See the [full runoff check](examples/runoff/README.md).
 
-## Synthetic demo
-
-![Synthetic terrain and delineated drainage](examples/synthetic/preview.png)
-
 ## Quick start
 
 ```bash
@@ -40,7 +36,7 @@ python -m flood_lab demo --output demo-output
 python -m pytest -q
 ```
 
-The demo carves a branching valley network into random terrain with a simple erosion model, digs a closed depression, fills it, resolves flow paths, delineates the largest catchment and calculates runoff for 100 mm rainfall and CN=75. It also illustrates DEM error comparison on separately generated paired survey samples. None of those samples are field observations.
+The demo uses simulated terrain, so you can check the installation without downloading data. [See its output](examples/synthetic/README.md).
 
 ## Real DEM workflow
 
