@@ -3,7 +3,7 @@
 [![Tests](https://github.com/Abbas47/flood-terrain-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/Abbas47/flood-terrain-lab/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Delineate a D8 catchment from a DEM and calculate event runoff depth and volume with the SCS Curve Number method.** This is terrain/runoff screening, not a flood inundation model.
+**Delineate a D8 catchment from a DEM and calculate event runoff depth and volume with the SCS Curve Number method.** It is for a first look at terrain and runoff. It does not model flooding.
 
 ## Checked on a real river: the Logan River, Utah
 
@@ -77,7 +77,7 @@ Outputs: conditioned DEM, contributing-cell counts, binary catchment, event-runo
 
 ## DEM validation
 
-`dem_metrics(predicted, surveyed)` computes RMSE, MAE and signed bias from paired elevations. Compare candidates on one selection subset, then evaluate the selected DEM on independent holdout points. Preserve survey benchmarks and vertical datums. The committed example follows that split using synthetic paired samples; it does not select an actual satellite DEM or preserve/merge survey elevations into a surface.
+`dem_metrics(predicted, surveyed)` computes RMSE, MAE and signed bias from paired elevations. Compare candidates on one selection subset, then evaluate the selected DEM on independent holdout points. Keep the survey benchmarks and vertical datums. The example in the repository does this with simulated samples. It does not choose a real satellite DEM or merge survey points into a surface.
 
 The real-data comparison command accepts a paired CSV with `survey_m`, `split` (`selection` or `holdout`) and candidate columns such as `copernicus_m,aw3d_m`. Include at least three samples per split; use independently surveyed, spatially representative holdout points. It selects on selection RMSE and reports both splits without using holdout to choose a candidate:
 
@@ -85,16 +85,10 @@ The real-data comparison command accepts a paired CSV with `survey_m`, `split` (
 python -m flood_lab compare --csv-path data/paired-elevations.csv --output comparison.json
 ```
 
-## Scientific boundaries
+## Limits
 
-The current run uses spatially uniform CN and rainfall. It has no calibrated loss model, channel routing, rainfall frequency analysis, return period, hydraulic solver or independent flood extent/depth validation. Open raster boundaries and depression filling can change delineation. Inspect the maps and fill depths. For real flood engineering, this project can prepare screening inputs; HEC-RAS or another validated hydraulic model and observations are separate work.
+One curve number and one rainfall depth are used for the whole catchment. There is no calibrated loss model, channel routing, rainfall frequency, return period or hydraulic solver, and no check against observed flood extent or depth. The raster edge and depression filling can change the catchment, so look at the maps and the fill depths. For real flood work this can only prepare first inputs. After that you need HEC-RAS or a similar model, and observations.
 
 The terrain part is checked on one real catchment. The runoff method is checked on storms in four other catchments, where a single curve number performed poorly in two. Do not use a handbook curve number for design without local events. Independent survey points, spatial CN mapping and flood extent validation are still missing.
 
 See [development and provenance](DEVELOPMENT.md). Code and synthetic fixtures: MIT.
-
-## Verification
-
-The workflow above runs tests and the synthetic demo on Python 3.11 and 3.12;
-check the badge or Actions tab for the current result. Outputs in `examples/synthetic` use
-simulated inputs; those in `examples/logan` and `examples/runoff` come from real data.

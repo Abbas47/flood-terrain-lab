@@ -1,18 +1,15 @@
-# Development and provenance
+# Development notes
 
-This is a new portfolio reference implementation prepared with AI assistance.
-It is not a release of former-employer software. The demo fixtures are
-generated deterministically and are explicitly synthetic.
+This is separate from the software I worked on at previous employers.
 
-Install with `python -m pip install -e '.[dev]'`, then run `python -m pytest -q`.
-Run `python -m flood_lab --help` for commands. Output directories must be fresh.
+The demo terrain is simulated. The Logan River example checks delineation on a real DEM, and the runoff
+example compares curve numbers with observed storms.
 
-The Logan River case study checks delineation on a real DEM, and the runoff check
-compares curve numbers with observed storms. Not done yet: delineation and runoff
-tested together on the same catchment, breaching as an alternative to filling, and
-domain-specific acceptance criteria.
+Still to do: test delineation and runoff together on one catchment, try breaching instead of filling,
+and set pass/fail limits for real projects.
 
-GitHub Actions runs the tests and synthetic demo; see the README badge and Actions
-tab for current results. Docker packaging is provided, but the container has not
-been locally built or executed.
-Code is MIT; external datasets and model weights retain their own licenses.
+To work on it, install with `python -m pip install -e '.[dev]'` and run `python -m pytest -q`.
+`python -m flood_lab --help` lists the commands. Each run needs a new output folder.
+
+There is a Dockerfile, but I have not built or run the container yet.
+The code is MIT. Data and model weights from others keep their own licences.
